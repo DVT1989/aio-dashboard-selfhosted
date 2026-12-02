@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https: http: svcicon:; connect-src 'self'; frame-src 'self' file:;" />
+  <title>AIO Dashboard</title>
+  <link rel="stylesheet" href="fonts.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="brand.css" />
+  <style id="userCss"></style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <filter id="goo" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="6"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"/></filter>
+    <filter id="goo-s" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="3"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -9"/></filter>
+  </defs></svg>
+  <div id="splash" aria-hidden="true">
+    <div class="sp-center">
+      <svg class="sp-mark" viewBox="0 0 32 32">
+        <rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="url(#gs)"/>
+        <rect x="7.5" y="10.5" width="17" height="11" rx="3.5" fill="#fff"/>
+        <path d="M12 21 L12 24.5 L16 21 Z" fill="#fff"/>
+        <circle class="d1" cx="12" cy="16" r="1.5" fill="#5E6AD2" class="lg-dot"/><circle class="d2" cx="16" cy="16" r="1.5" fill="#5E6AD2" class="lg-dot"/><circle class="d3" cx="20" cy="16" r="1.5" fill="#5E6AD2" class="lg-dot"/>
+        <defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6E7AE8" class="lg-a"/><stop offset="1" stop-color="#4B54C7" class="lg-b"/></linearGradient></defs>
+      </svg>
+      <div class="sp-word"></div>
+      <div class="sp-bar"><i></i></div>
+    </div>
+  </div>
+  <div id="titlebar">
+    <div class="tb-brand" data-i18n-title="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="url(#g)"/>
+          <rect x="7.5" y="10.5" width="17" height="11" rx="3.5" fill="#fff"/>
+          <path d="M12 21 L12 24.5 L16 21 Z" fill="#fff"/>
+          <circle cx="12" cy="16" r="1.5" fill="#5E6AD2" class="lg-dot"/>
+          <circle cx="16" cy="16" r="1.5" fill="#5E6AD2" class="lg-dot"/>
+          <circle cx="20" cy="16" r="1.5" fill="#5E6AD2" class="lg-dot"/>
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#6E7AE8" class="lg-a"/><stop offset="1" stop-color="#4B54C7" class="lg-b"/>
+          </linearGradient></defs>
+        </svg>
+      <span class="brand-name">AIO Dashboard</span>
+      <span class="tb-ws" id="tbWs"></span>
+      <span class="tb-ctx" id="tbCtx" aria-live="polite"></span>
+    </div>
+    <div class="wc" id="wc">
+      <div class="wc-btns">
+        <button data-win="min" title="Minimaliseren" aria-label="Minimaliseren"><svg viewBox="0 0 24 24" class="ic"><path d="M6 12h12"/></svg></button>
+        <button data-win="max" title="Venster wijzigen" aria-label="Venster wijzigen"><svg viewBox="0 0 24 24" class="ic ic-max"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg><svg viewBox="0 0 24 24" class="ic ic-restore"><rect x="5" y="9" width="10" height="10" rx="2.5"/><path d="M9 9V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2"/></svg></button>
+        <button data-win="close" title="Sluiten" aria-label="Sluiten"><svg viewBox="0 0 24 24" class="ic"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <div id="app" class="pos-left">
+    <nav id="sidebar">
+      <div id="services" class="services"></div>
+      <div id="pinnedServices" class="services pinned"></div>
+
+      <div class="sidebar-bottom">
+        <button id="ftBtn" class="sb-action ft-btn" data-i18n-title="ftOpen">
+          <img alt="" src="data:image/png;base64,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" />
+        </button>
+        <button id="viewerBtn" class="sb-action" title="Viewer: afbeelding of pdf naast je dienst" aria-label="Viewer">
+          <svg viewBox="0 0 24 24" class="ic"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/></svg>
+        </button>
+        <button id="dndBtn" class="sb-action" data-i18n-title="dnd">
+          <svg viewBox="0 0 24 24" class="ic"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+        <button id="wsBtn" class="sb-action" data-i18n-title="workspaces">
+          <svg viewBox="0 0 24 24" class="ic"><path d="M12 2l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5M3 17l9 5 9-5"/></svg>
+        </button>
+        <button id="addBtn" class="sb-action" data-i18n-title="addService">
+          <svg viewBox="0 0 24 24" class="ic"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button id="settingsBtn" class="sb-action" data-i18n-title="settings">
+          <svg viewBox="0 0 24 24" class="ic"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </nav>
+
+    <main id="main">
+      <div id="toolbar" class="toolbar hidden">
+        <button type="button" data-nav="back"    data-i18n-title="back"><svg viewBox="0 0 24 24" class="ic"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <button type="button" data-nav="forward" data-i18n-title="forward"><svg viewBox="0 0 24 24" class="ic"><path d="M9 18l6-6-6-6"/></svg></button>
+        <button type="button" data-nav="reload"  data-i18n-title="reload"><svg viewBox="0 0 24 24" class="ic"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>
+        <button type="button" data-nav="home"    data-i18n-title="home"><svg viewBox="0 0 24 24" class="ic"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></button>
+        <span id="tbTitle" class="tb-title"></span>
+        <button type="button" data-nav="external" data-i18n-title="openExternal"><svg viewBox="0 0 24 24" class="ic"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg></button>
+      </div>
+
+      <div id="views" class="views"></div>
+      <section id="viewer" class="viewer hidden" aria-label="Viewer">
+        <div id="viewerGrip" class="viewer-grip" title="Sleep om de breedte te wijzigen"></div>
+        <header class="viewer-kop">
+          <span id="viewerNaam" class="viewer-naam"></span>
+          <span id="viewerPct" class="viewer-pct"></span>
+          <button id="viewerOpen" type="button" class="cp-ic" title="Ander bestand openen" aria-label="Ander bestand openen"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+          <button id="viewerSave" type="button" class="cp-ic" title="Opslaan als…" aria-label="Opslaan als"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+          <button id="viewerExt" type="button" class="cp-ic" title="Openen in standaard-app" aria-label="Openen in standaard-app"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
+          <button id="viewerClose" type="button" class="cp-ic" title="Sluiten" aria-label="Viewer sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </header>
+        <div id="viewerBody" class="viewer-body"><div class="viewer-leeg">Sleep een afbeelding of pdf hierheen, of <button type="button" id="viewerKies" class="link-knop">kies een bestand</button>.</div></div>
+      </section>
+      <div id="pageLoader" class="page-loader" aria-hidden="true"><div class="bubble"><div class="dots"></div></div></div>
+      <div id="ftOffline" class="ft-offline hidden">
+        <div class="ft-offline-card">
+          <img alt="" src="data:image/png;base64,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" />
+          <h2>FocusTrack</h2>
+          <p id="ftOfflineMsg"></p>
+          <button id="ftRetry" class="btn-primary" data-i18n="ftRetry">Opnieuw proberen</button>
+        </div>
+      </div>
+
+      <div id="welcome" class="welcome">
+        <div class="welcome-card">
+          <svg class="welcome-logo" viewBox="0 0 32 32" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="url(#g2)"/>
+            <rect x="7.5" y="10.5" width="17" height="11" rx="3.5" fill="#fff"/>
+            <path d="M12 21 L12 24.5 L16 21 Z" fill="#fff"/>
+            <circle cx="12" cy="16" r="1.5" fill="#5E6AD2" class="lg-dot"/><circle cx="16" cy="16" r="1.5" fill="#5E6AD2" class="lg-dot"/><circle cx="20" cy="16" r="1.5" fill="#5E6AD2" class="lg-dot"/>
+            <defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6E7AE8" class="lg-a"/><stop offset="1" stop-color="#4B54C7" class="lg-b"/></linearGradient></defs>
+          </svg>
+          <h1>AIO&nbsp;Dashboard</h1>
+          <p data-i18n="welcomeBody">Al je web-diensten &mdash; WhatsApp, Teams, Gmail, Slack en honderden meer &mdash;
+             op &eacute;&eacute;n plek. Je instellingen staan in een leesbaar bestand in je Documenten,
+             niet in een online database.</p>
+          <button id="welcomeAdd" class="btn-primary" data-i18n="welcomeAdd">Eerste dienst toevoegen</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add service -->
+  <div id="addModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 data-i18n="addService">Dienst toevoegen</h2>
+        <button type="button" class="modal-close" aria-label="Sluiten" data-close="addModal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" class="ic search-ic"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="presetSearch" class="search" type="text" data-i18n-ph="searchServices" autocomplete="off" />
+        </div>
+        <div id="presetCount" class="preset-count"></div>
+        <div id="presetGrid" class="preset-grid"></div>
+        <div class="custom-block">
+          <h3 data-i18n="ownService">Eigen dienst</h3>
+          <label><span data-i18n="name">Naam</span> <input id="customName" type="text" autocomplete="off" /></label>
+          <label>URL<input id="customUrl" type="text" placeholder="https://&hellip;" autocomplete="off" /></label>
+          <div class="modal-foot"><button id="customAdd" class="btn-primary" data-i18n="add">Toevoegen</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Needs input -->
+  <div id="inputModal" class="modal hidden">
+    <div class="modal-box narrow">
+      <div class="modal-head"><h2 id="inputTitle"></h2><button type="button" class="modal-close" aria-label="Sluiten" data-close="inputModal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="modal-body">
+        <p id="inputHint" class="hint"></p>
+        <label id="inputLabel">Waarde<input id="inputValue" type="text" autocomplete="off" /></label>
+        <div class="modal-foot"><button id="inputConfirm" class="btn-primary" data-i18n="add">Toevoegen</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit service -->
+  <div id="editModal" class="modal hidden">
+    <div class="modal-box narrow">
+      <div class="modal-head"><h2 data-i18n="editService">Dienst bewerken</h2><button type="button" class="modal-close" aria-label="Sluiten" data-close="editModal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="modal-body">
+        <label><span data-i18n="name">Naam</span> <input id="editName" type="text" /></label>
+        <label>URL<input id="editUrl" type="text" /></label>
+        <div class="icon-edit">
+          <h3 data-i18n="iconH">Pictogram</h3>
+          <div class="icon-row">
+            <div id="editIconPreview" class="icon-preview"></div>
+            <div class="icon-actions">
+              <button id="editIconPick" type="button" class="btn-secondary" data-i18n="iconPick">Afbeelding kiezen&hellip;</button>
+              <button id="editIconReset" type="button" class="btn-secondary" data-i18n="iconReset">Standaard</button>
+            </div>
+          </div>
+          <div class="icon-url"><input id="editIconUrl" type="text" data-i18n-ph="iconUrlPh" autocomplete="off" /><button id="editIconFetch" type="button" class="btn-secondary" data-i18n="iconFetch">Ophalen</button></div>
+          <input id="editIconFile" type="file" accept="image/*" hidden />
+          <p class="hint" data-i18n="iconHint"></p>
+        </div>
+        <div id="editCustomerWrap">
+        <label><span data-i18n="customerLabel">Klant (vast, optioneel)</span> <input id="editCustomer" type="text" data-i18n-ph="customerPh" autocomplete="off" /></label>
+        <p class="hint" data-i18n="customerHint"></p>
+        </div>
+        <label class="inline-num"><span data-i18n="zoom">Zoom</span> <input id="editZoom" type="number" min="30" max="300" step="10" /> %</label>
+        <label>Proxy <input id="editProxy" type="text" placeholder="http://host:poort" /></label>
+        <label class="checkbox"><input id="editEnabled" type="checkbox" /> <span data-i18n="enabled">Ingeschakeld</span></label>
+        <label class="checkbox"><input id="editNotifications" type="checkbox" /> <span data-i18n="notifications">Meldingen toestaan</span></label>
+        <label class="checkbox"><input id="editMuted" type="checkbox" /> <span data-i18n="muted">Geluid dempen</span></label>
+        <h3 data-i18n="svcThemeH">Donker / licht voor deze dienst</h3>
+        <div class="seg" id="editThemeSeg"><button data-svctheme="auto" data-i18n="auto">Automatisch</button><button data-svctheme="light" data-i18n="light">Licht</button><button data-svctheme="dark" data-i18n="dark">Donker</button></div>
+        <p class="hint" data-i18n="svcThemeHint"></p>
+        <label class="checkbox"><input id="editKeepAwake" type="checkbox" /> <span data-i18n="keepAwake">Wakker houden (nooit in slaapstand)</span></label>
+        <label class="checkbox"><input id="editPin" type="checkbox" /> <span data-i18n="pinEnd">Los uitlijnen (bij de knoppen)</span></label>
+        <h3 data-i18n="injectSvcH">Eigen CSS en JS voor deze dienst</h3>
+        <textarea id="editCss" class="css-area" spellcheck="false" placeholder="/* CSS */"></textarea>
+        <textarea id="editDarkCss" class="css-area" spellcheck="false" placeholder="/* CSS alleen in donkere modus */"></textarea>
+        <textarea id="editJs" class="css-area" spellcheck="false" placeholder="// JavaScript"></textarea>
+        <p class="hint" data-i18n="injectJsHint"></p>
+        <div id="editWorkspacesWrap" class="hidden">
+          <h3 data-i18n="workspaces">Werkruimten</h3>
+          <div id="editWorkspaces" class="ws-checks"></div>
+        </div>
+        <div class="edit-actions">
+          <button id="editDelete" class="btn-danger" data-i18n="delete">Verwijderen</button>
+          <button id="editSave" class="btn-primary" data-i18n="save">Opslaan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div id="firstRunModal" class="modal hidden" data-sticky="1">
+    <div class="modal-box first-run">
+      <div class="fr-head">
+        <svg class="fr-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="url(#gfr)"/>
+          <rect x="7.5" y="10.5" width="17" height="11" rx="3.5" fill="#fff"/>
+          <path d="M12 21 L12 24.5 L16 21 Z" fill="#fff"/>
+          <circle cx="12" cy="16" r="1.5" fill="#5E6AD2" class="lg-dot"/><circle cx="16" cy="16" r="1.5" fill="#5E6AD2" class="lg-dot"/><circle cx="20" cy="16" r="1.5" fill="#5E6AD2" class="lg-dot"/>
+          <defs><linearGradient id="gfr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6E7AE8" class="lg-a"/><stop offset="1" stop-color="#4B54C7" class="lg-b"/></linearGradient></defs>
+        </svg>
+        <div><h2 data-i18n="frTitle">Welkom bij AIO Dashboard</h2><p class="hint" data-i18n="frIntro"></p></div>
+      </div>
+      <div id="frStart" class="fr-choices hidden">
+        <button id="frAccount" type="button" class="fr-choice primary"><strong data-i18n="frAccount">Inloggen met je AIO-account</strong><span data-i18n="frAccountSub"></span></button>
+        <button id="frLocal" type="button" class="fr-choice"><strong data-i18n="frLocal">Zonder account doorgaan</strong><span data-i18n="frLocalSub"></span></button>
+      </div>
+      <div id="frLogin" class="hidden"></div>
+      <div id="frAsk" class="fr-ask hidden">
+        <div class="fr-found" id="frFound"></div>
+        <div class="fr-yesno">
+          <button id="frNo" type="button" class="btn-secondary" data-i18n="frNoBtn">Nee</button>
+          <button id="frYes" type="button" class="btn-primary"></button>
+        </div>
+      </div>
+      <div id="frChoices" class="fr-choices">
+        <button id="frNew" type="button" class="fr-choice"><strong data-i18n="frNew">Nieuwe configuratie</strong><span id="frNewSub"></span></button>
+        <button id="frOpen" type="button" class="fr-choice"><strong data-i18n="frOpen">Andere locatie openen</strong><span data-i18n="frOpenSub"></span></button>
+        <button id="frBackup" type="button" class="fr-choice"><strong data-i18n="frBackup">Back-up terugzetten</strong><span data-i18n="frBackupSub"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="claudeHoek" class="claude-hoek" aria-hidden="true"></div>
+  <button id="claudeFab" type="button" class="claude-fab hidden" title="Claude" aria-label="Claude"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z" fill="currentColor"/></svg></button>
+  <section id="claudePanel" class="claude-panel hidden" aria-label="Claude">
+    <header class="cp-head">
+      <span class="cp-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z" fill="currentColor"/></svg></span>
+      <div class="cp-titel"><strong>Claude</strong><span id="cpState">Via Claude Code op deze pc</span></div>
+      <button id="cpPin" type="button" class="cp-ic" title="Vastpinnen aan deze dienst" aria-label="Vastpinnen aan deze dienst" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg></button>
+      <button id="cpHist" type="button" class="cp-ic" title="Geschiedenis" aria-label="Geschiedenis"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
+      <button id="cpNew" type="button" class="cp-ic" title="Nieuw gesprek" aria-label="Nieuw gesprek"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button id="cpClose" type="button" class="cp-ic" title="Sluiten" aria-label="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div id="cpGesch" class="cp-gesch hidden">
+      <div class="cpg-kop"><button id="cpgTerug" type="button" class="cp-ic" title="Terug" aria-label="Terug"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><strong>Geschiedenis</strong><button id="cpgAlles" type="button" class="cpg-alles">Alles wissen</button></div>
+      <div id="cpgLijst" class="cpg-lijst"></div>
+    </div>
+    <div id="cpLog" class="cp-log"><div class="cp-leeg"><strong>Wat kan ik voor je doen?</strong><span>Ik kan de diensten die je toestaat lezen en bedienen, zoals "zoek in mijn agenda de afspraken van vandaag".</span></div></div>
+    <form id="cpForm" class="cp-form">
+      <textarea id="cpInput" rows="1" placeholder="Vraag Claude iets…" aria-label="Vraag Claude iets" spellcheck="true"></textarea>
+      <button id="cpSend" type="submit" class="cp-send" aria-label="Versturen"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+      <button id="cpStop" type="button" class="cp-send cp-stop hidden" aria-label="Stoppen"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg></button>
+    </form>
+    <div id="cpUsage" class="cp-usage"><div class="cu-rij" data-k="sessie"><span class="cu-l">Sessie</span><span class="cu-bar"><i></i></span><span class="cu-p">–</span></div><div class="cu-rij" data-k="week"><span class="cu-l">Week</span><span class="cu-bar"><i></i></span><span class="cu-p">–</span></div></div>
+  </section>
+
+  <div id="wsEditModal" class="modal hidden">
+    <div class="modal-box ws-edit">
+      <div class="modal-head"><h2 id="wsEditTitle"></h2><button type="button" class="modal-close" aria-label="Sluiten" data-close="wsEditModal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="modal-body st-content" id="wsEditBody"></div>
+    </div>
+  </div>
+
+  <div id="dlModal" class="modal hidden">
+    <div class="modal-box narrow away-box">
+      <div class="upd-head">
+        <span class="upd-ic"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg></span>
+        <div class="upd-txt"><h2 id="dlNaam"></h2><p class="hint">Wil je dit bestand openen of opslaan?</p></div>
+        <button type="button" class="modal-close" aria-label="Sluiten" data-close="dlModal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="upd-actions"><button type="button" class="btn-secondary" id="dlSave">Opslaan</button><button type="button" class="btn-primary" id="dlOpen">Openen</button></div>
+    </div>
+  </div>
+
+  <div id="awayModal" class="modal hidden" data-sticky="1">
+    <div class="modal-box narrow away-box">
+      <div class="upd-head">
+        <span class="upd-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+        <div class="upd-txt"><h2 data-i18n="awTitle">Welkom terug</h2><p class="hint" id="awText"></p></div>
+      </div>
+      <div class="away-keuzes">
+        <button type="button" class="away-keuze" data-aw="pauze"><strong data-i18n="awPause">Pauze</strong><span data-i18n="awPauseSub">Telt niet mee</span></button>
+        <button type="button" class="away-keuze" data-aw="klant"><strong data-i18n="awClient">Bij een klant</strong><span data-i18n="awClientSub">Afspraak, bezoek of telefoon</span></button>
+        <button type="button" class="away-keuze" data-aw="intern"><strong data-i18n="awIntern">Intern</strong><span data-i18n="awInternSub">Overleg, administratie</span></button>
+        <button type="button" class="away-keuze" data-aw="prive"><strong data-i18n="awPrive">Privé</strong><span data-i18n="awPriveSub">Telt als privé</span></button>
+      </div>
+      <div class="away-klant hidden" id="awKlantRow">
+        <input type="search" id="awZoek" class="away-zoek" data-i18n-ph="awSearch" autocomplete="off" />
+        <div class="away-lijst" id="awLijst"></div>
+      </div>
+      <div class="upd-actions"><button type="button" class="btn-secondary" id="awLater" data-i18n="awLater">Later</button></div>
+    </div>
+  </div>
+
+  <div id="imgEditModal" class="modal hidden" data-sticky="1">
+    <div class="modal-box img-edit">
+      <div class="modal-head"><h2 data-i18n="ieTitle">Afbeelding aanpassen</h2></div>
+      <div class="modal-body st-content">
+        <div class="ie-stage" id="ieStage"><canvas id="ieCanvas"></canvas></div>
+        <p class="st-hint ie-hint" data-i18n="ieHint"></p>
+        <div class="st-card">
+          <label class="st-row"><span class="st-label" data-i18n="ieZoom">Zoom</span><input id="ieZoom" type="range" min="100" max="400" step="1" class="ie-range" /></label>
+          <label class="st-row"><span class="st-label" data-i18n="ieBlur">Vervagen</span><input id="ieBlur" type="range" min="0" max="30" step="1" class="ie-range" /></label>
+          <label class="st-row"><span class="st-label" data-i18n="ieBright">Helderheid</span><input id="ieBright" type="range" min="40" max="140" step="1" class="ie-range" /></label>
+        </div>
+        <div class="ws-foot"><button id="ieReset" type="button" class="btn-secondary" data-i18n="ieReset">Herstellen</button><span class="st-btns"><button id="ieCancel" type="button" class="btn-secondary" data-i18n="ieCancel">Annuleren</button><button id="ieApply" type="button" class="btn-primary" data-i18n="ieApply">Toepassen</button></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="updateModal" class="modal hidden" data-sticky="1">
+    <div class="modal-box narrow upd-box">
+      <div class="upd-head">
+        <span class="upd-ic"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>
+        <div class="upd-txt"><h2 id="updTitle"></h2><p class="hint" id="updText"></p></div>
+      </div>
+      <div class="upd-bar hidden" id="updBar"><span id="updFill"></span></div>
+      <p class="upd-meta hidden" id="updMeta"></p>
+      <div class="upd-actions" id="updActions">
+        <button id="updNo" type="button" class="btn-secondary" data-i18n="updNo">Nee</button>
+        <button id="updYes" type="button" class="btn-primary" data-i18n="updYes">Ja, bijwerken</button>
+        <button id="updClose" type="button" class="btn-secondary hidden" data-i18n="updClose">Sluiten</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cloudChooseModal" class="modal hidden" data-sticky="1">
+    <div class="modal-box first-run">
+      <div class="fr-head"><div><h2 data-i18n="acChooseTitle">Welke configuratie gebruiken?</h2><p class="hint" id="acChooseText"></p></div></div>
+      <div class="fr-choices">
+        <button id="acUseServer" type="button" class="fr-choice primary"><strong data-i18n="acUseServer">Die van je account</strong><span data-i18n="acUseServerSub"></span></button>
+        <button id="acUseLocal" type="button" class="fr-choice"><strong data-i18n="acUseLocal">Die van deze pc</strong><span data-i18n="acUseLocalSub"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="repairModal" class="modal hidden" data-sticky="1">
+    <div class="modal-box first-run">
+      <div class="fr-head">
+        <div class="rp-icon">!</div>
+        <div><h2 id="rpTitle"></h2><p class="hint" id="rpText"></p></div>
+      </div>
+      <ul id="rpIssues" class="rp-issues"></ul>
+      <div class="fr-found" id="rpProposal"></div>
+      <div class="fr-yesno">
+        <button id="rpSkip" type="button" class="btn-secondary" data-i18n="rpSkip">Niet nu</button>
+        <button id="rpFolder" type="button" class="btn-secondary" data-i18n="openFolder">Map openen</button>
+        <button id="rpFix" type="button" class="btn-primary" data-i18n="rpFix">Herstellen en laden</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-box settings">
+      <div class="modal-head"><h2 data-i18n="settings">Instellingen</h2><button type="button" class="modal-close" aria-label="Sluiten" data-close="settingsModal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="modal-body st-layout">
+        <nav class="tabs st-nav">
+          <button class="tab active" data-tab="look"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg><span data-i18n="tabLook">Weergave</span></button>
+          <button class="tab" data-tab="behave"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span data-i18n="tabBehave">Gedrag</span></button>
+          <button class="tab" data-tab="ws"><svg viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 13 9 5 9-5"/></svg><span data-i18n="tabWs">Werkruimten</span></button>
+          <button class="tab" data-tab="inject"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg><span data-i18n="tabInject">CSS &amp; JS</span></button>
+          <button class="tab" data-tab="account"><svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4.25 4.25 0 0 1-.5 8.5z"/></svg><span data-i18n="tabAccount">Opslag</span></button>
+          <button class="tab" data-tab="file"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/></svg><span data-i18n="tabBackup">Back-up</span></button>
+        </nav>
+
+        <div class="st-content">
+        <div class="panel" data-panel="look">
+          <h2 class="st-title" data-i18n="tabLook">Weergave</h2>
+          <section class="st-group">
+            <div class="st-card">
+              <div class="st-row"><span class="st-label" data-i18n="theme">Thema</span><div class="seg" id="themeSeg"><button data-theme="dark" data-i18n="dark">Donker</button><button data-theme="light" data-i18n="light">Licht</button></div></div>
+              <div class="st-row"><span class="st-label" data-i18n="language">Taal</span><div class="seg" id="langSeg"><button data-lang="nl">Nederlands</button><button data-lang="en">English</button></div></div>
+              <div class="st-row st-stack">
+                <span class="st-label" data-i18n="accent">Accentkleur</span>
+                <div class="accent-row">
+                  <div id="accentSwatches" class="swatches"></div>
+                  <span class="accent-sep" aria-hidden="true"></span>
+                  <label class="kleur-dot eigen" title="Eigen kleur"><input id="accentPicker" type="color" value="#5E6AD2" aria-label="Eigen kleur" /></label>
+                </div>
+              </div>
+              <div class="st-row"><span class="st-text"><span class="st-label" data-i18n="gradTo">Verloop naar</span><span class="st-sub">Het accent loopt over in een tweede kleur</span></span><div class="grad-ctl"><label class="kleur-dot" title="Tweede kleur"><input id="accent2Picker" type="color" value="#E8743B" aria-label="Tweede kleur" /></label><input id="accent2On" type="checkbox" class="switch" /></div></div>
+              <div class="st-row"><span class="st-text"><span class="st-label" data-i18n="backdrop">Achtergrond</span><span class="st-sub" id="bgFor"></span></span><div class="seg" id="bgSeg"><button data-bg="subtle" data-i18n="bgSubtle">Subtiel</button><button data-bg="solid" data-i18n="bgSolid">Effen</button><button data-bg="gradient" data-i18n="bgGradient">Verloop</button><button data-bg="image" data-i18n="bgImage">Afbeelding</button></div></div>
+              <div class="st-row hidden" id="bgImageRow"><span class="bg-thumb" id="bgThumb"></span><span class="st-text st-wide"><span class="st-label" data-i18n="bgImage">Afbeelding</span><span class="st-sub" id="bgImageInfo"></span></span><span class="st-btns"><button id="bgRemove" type="button" class="btn-secondary" data-i18n="bgRemove">Verwijderen</button><button id="bgEdit" type="button" class="btn-secondary hidden" data-i18n="ieEdit">Aanpassen…</button><button id="bgPick" type="button" class="btn-primary" data-i18n="bgPick">Kiezen…</button></span><input id="bgFile" type="file" accept="image/*" hidden /></div>
+              <div class="st-row st-stack hidden" id="bgPresetRow"><span class="st-label" data-i18n="bgPresets">Of kies een standaard achtergrond</span><div id="bgPresets"></div></div>
+            </div>
+          </section>
+          <section class="st-group">
+            <h3 data-i18n="sidebarH">Menubalk</h3>
+            <div class="st-card">
+              <div class="st-row"><span class="st-label" data-i18n="sidebarPos">Menubalk-positie</span><div class="seg" id="posSeg"><button data-pos="left" data-i18n="left">Links</button><button data-pos="right" data-i18n="right">Rechts</button><button data-pos="top" data-i18n="top">Boven</button><button data-pos="bottom" data-i18n="bottom">Onder</button></div></div>
+              <div class="st-row"><span class="st-label" data-i18n="iconSize">Pictogramgrootte</span><div class="seg" id="sizeSeg"><button data-size="small" data-i18n="small">Klein</button><button data-size="normal" data-i18n="normal">Normaal</button><button data-size="large" data-i18n="large">Groot</button></div></div>
+              <label class="st-row"><span class="st-label" data-i18n="showNames">Dienstnamen tonen in de balk (bij links/rechts)</span><input id="optNames" type="checkbox" class="switch" /></label>
+              <label class="st-row"><span class="st-label" data-i18n="showBrand">Logo tonen in de balk</span><input id="optBrand" type="checkbox" class="switch" /></label>
+            </div>
+          </section>
+          <section class="st-group">
+            <h3 data-i18n="servicesH">Diensten</h3>
+            <div class="st-card">
+              <div class="st-row"><span class="st-label" data-i18n="navBar">Navigatiebalk</span><div class="seg" id="navSeg"><button data-navbar="off" data-i18n="off">Uit</button><button data-navbar="auto" data-i18n="auto">Automatisch</button><button data-navbar="on" data-i18n="on">Altijd</button></div></div>
+              <div class="st-row"><span class="st-text"><span class="st-label" data-i18n="defaultSvcThemeH">Standaard voor diensten (donker / licht)</span><span class="st-sub" data-i18n="defaultSvcThemeHint"></span></span><div class="seg" id="defThemeSeg"><button data-defsvctheme="auto" data-i18n="auto">Automatisch</button><button data-defsvctheme="light" data-i18n="light">Licht</button><button data-defsvctheme="dark" data-i18n="dark">Donker</button></div></div>
+              <div class="st-row"><span class="st-label" data-i18n="zoom">Zoom (standaard)</span><div class="zoomctl"><button id="zoomOut">&minus;</button><span id="zoomVal">100%</span><button id="zoomIn">+</button></div></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="panel hidden" data-panel="behave">
+          <h2 class="st-title" data-i18n="tabBehave">Gedrag</h2>
+          <section class="st-group">
+            <h3 data-i18n="unreadH">Ongelezen &amp; meldingen</h3>
+            <div class="st-card">
+              <label class="st-row"><span class="st-label" data-i18n="showUnread">Ongelezen-badges tonen (op basis van de paginatitel)</span><input id="optUnread" type="checkbox" class="switch" /></label>
+              <label class="st-row"><span class="st-label" data-i18n="dndOpt">Niet storen (meldingen &amp; geluid uit)</span><input id="optDnd" type="checkbox" class="switch" /></label>
+            </div>
+          </section>
+          <section class="st-group">
+            <h3 data-i18n="servicesH">Diensten</h3>
+            <div class="st-card">
+              <label class="st-row"><span class="st-label" data-i18n="showDisabled">Uitgeschakelde diensten tonen (gedimd)</span><input id="optShowDisabled" type="checkbox" class="switch" /></label>
+              <label class="st-row"><span class="st-label" data-i18n="hibernate">Inactieve diensten in slaapstand zetten</span><input id="optHibernate" type="checkbox" class="switch" /></label>
+              <label class="st-row st-indent"><span class="st-label" data-i18n="after">Na</span><span class="st-num"><input id="hibernateMin" type="number" min="1" max="240" /> <span data-i18n="minutes">minuten</span></span></label>
+              <label class="st-row"><span class="st-label" data-i18n="reloadResume">Herladen na ontwaken uit slaapstand</span><input id="optReloadResume" type="checkbox" class="switch" /></label>
+              <label class="st-row"><span class="st-label" data-i18n="reloadEvery">Automatisch herladen elke</span><span class="st-num"><input id="reloadHours" type="number" min="0" max="168" /> <span data-i18n="hours">uur (0 = uit)</span></span></label>
+            </div>
+          </section>
+          <section class="st-group">
+            <h3 data-i18n="spellH">Spellingcontrole</h3>
+            <div class="st-card">
+              <label class="st-row"><span class="st-label" data-i18n="spellOn">Spellingcontrole inschakelen</span><input id="optSpell" type="checkbox" class="switch" /></label>
+              <label class="st-row"><span class="st-label" data-i18n="spellLangs">Talen (komma-gescheiden)</span><input id="spellLangs" type="text" class="st-input" placeholder="nl,en-US" /></label>
+            </div>
+          </section>
+          <section class="st-group">
+            <h3 data-i18n="startupH">Opstarten</h3>
+            <div class="st-card">
+              <label class="st-row"><span class="st-label" data-i18n="autostart">Starten met Windows</span><input id="optAutostart" type="checkbox" class="switch" /></label>
+              <label class="st-row"><span class="st-label" data-i18n="startMin">Geminimaliseerd starten</span><input id="optStartMin" type="checkbox" class="switch" /></label>
+              <label class="st-row"><span class="st-text"><span class="st-label">Doorgaan waar je gebleven was</span><span class="st-sub">Opent de dienst die je het laatst gebruikte</span></span><input id="optStartLaatst" type="checkbox" class="switch" /></label>
+              <div class="st-row" id="startDienstRow"><span class="st-label">Altijd openen met</span><select id="optStartDienst" class="st-select"></select></div>
+            </div>
+          </section>
+          <section class="st-group">
+            <h3 data-i18n="trayH">Systeemvak (tray)</h3>
+            <div class="st-card">
+              <label class="st-row"><span class="st-label" data-i18n="showTray">Pictogram in systeemvak tonen</span><input id="optTray" type="checkbox" class="switch" /></label>
+              <label class="st-row"><span class="st-label" data-i18n="closeTray">Bij sluiten verbergen naar systeemvak</span><input id="optCloseTray" type="checkbox" class="switch" /></label>
+              <label class="st-row"><span class="st-label" data-i18n="minTray">Bij minimaliseren verbergen naar systeemvak</span><input id="optMinTray" type="checkbox" class="switch" /></label>
+            </div>
+          </section>
+          <section class="st-group">
+            <h3 data-i18n="trackH">FocusTrack</h3>
+            <div class="st-card">
+              <label class="st-row"><span class="st-text"><span class="st-label" data-i18n="ftEnable">FocusTrack inschakelen</span><span id="ftOptions" class="st-text"><span id="ftStatus" class="st-sub"></span></span></span><input id="optFt" type="checkbox" class="switch" /></label>
+              <label class="st-row" id="grippRow"><span class="st-label">Gripp</span><input id="optGripp" type="checkbox" class="switch" /></label>
+              <div class="st-row hidden" id="grippTokenRow"><input id="grippToken" type="password" class="st-input gripp-in" autocomplete="off" spellcheck="false" placeholder="API-token" aria-label="Gripp API-token" /><span class="st-btns"><span class="gripp-st" id="grippSt"></span><button id="grippTest" type="button" class="btn-secondary">Test</button></span></div>
+            </div>
+          </section>
+          <section class="st-group">
+            <h3>Claude Code</h3>
+            <div class="st-card" id="claudeCard">
+              <label class="st-row"><span class="st-text"><span class="st-label">Toegang voor Claude Code</span><span class="st-sub" id="claudeSub">Claude kan diensten bekijken en bedienen die je hieronder toestaat</span></span><input id="optClaude" type="checkbox" class="switch" /></label>
+              <div id="claudeMore" class="hidden">
+                <div class="st-row st-stack"><span class="st-label">Diensten</span><div id="claudeSvcs" class="claude-svcs"></div></div>
+                <div class="st-row st-stack"><span class="st-label">Geheugen <span id="claudeMemN" class="claude-mem-n"></span></span><span class="st-sub">Wat Claude onthoudt, synchroniseert mee naar je andere pc's.</span><div id="claudeMem" class="claude-mem"></div></div>
+                <div class="st-row st-stack" id="claudeCmdRow"><span class="st-label">Handmatig toevoegen in Claude Code</span><div class="claude-cmd"><code id="claudeCmd"></code><button id="claudeCopy" type="button" class="btn-secondary">Kopiëren</button></div></div>
+              </div>
+            </div>
+          </section>
+          <section class="st-group">
+            <h3>Claude Chat</h3>
+            <div class="st-card" id="cccCard">
+              <div class="st-row"><span class="st-text"><span class="st-label">Koppeling met Claude Chat</span><span class="st-sub" id="cccSub">Claude Chat kan je diensten bekijken en bedienen, ook zonder dat je ze deelt</span></span><button id="cccUnpair" type="button" class="btn-secondary hidden">Ontkoppelen</button></div>
+              <div id="cccForm">
+                <div class="st-row st-stack"><label class="st-label" for="cccServer">Adres van Claude Chat</label><input id="cccServer" type="text" class="st-input gripp-in" autocomplete="off" spellcheck="false" value="" /></div>
+                <div class="st-row"><input id="cccCode" type="text" class="st-input gripp-in" autocomplete="off" spellcheck="false" placeholder="Koppelcode (Instellingen > Koppelingen)" aria-label="Koppelcode" /><span class="st-btns"><span class="gripp-st" id="cccSt"></span><button id="cccPair" type="button" class="btn-secondary">Koppelen</button></span></div>
+              </div>
+              <label class="st-row hidden" id="cccAllowRow"><span class="st-text"><span class="st-label">Claude Chat mag AIO bedienen</span><span class="st-sub">Uit pauzeert de besturing; de koppeling blijft staan</span></span><input id="cccAllow" type="checkbox" class="switch" /></label>
+            </div>
+          </section>
+          <section class="st-group">
+            <h3 data-i18n="linksH">Externe links</h3>
+            <p class="st-hint" data-i18n="linksHint">Toepassingen waarvoor je 'Altijd toestaan' hebt gekozen. Verwijder een regel om weer te vragen.</p>
+            <div id="ruleList" class="rule-list"></div>
+          </section>
+          <section class="st-group">
+            <h3 data-i18n="shortcutsH">Sneltoetsen</h3>
+            <p class="st-hint" data-i18n="shortcutsBody">Ctrl+1..9 wisselt van dienst &middot; Ctrl+Tab volgende &middot; Ctrl+Shift+Tab vorige &middot; Ctrl +/&minus;/0 zoom</p>
+          </section>
+        </div>
+
+        <div class="panel hidden" data-panel="ws">
+          <h2 class="st-title" data-i18n="tabWs">Werkruimten</h2>
+          <p class="st-hint" data-i18n="wsHint2">Groepeer diensten en wissel via het lagen-icoon in de balk. Wijs diensten toe via rechtsklik &rarr; Bewerken.</p>
+          <section class="st-group">
+            <div id="wsList" class="ws-list"></div>
+            <div class="ws-add"><input id="wsNewName" type="text" data-i18n-ph="newWsName" autocomplete="off" /><button id="wsAdd" class="btn-primary" data-i18n="add">Toevoegen</button></div>
+          </section>
+        </div>
+
+        <div class="panel hidden" data-panel="inject">
+          <h2 class="st-title" data-i18n="tabInject">CSS &amp; JS</h2>
+          <p class="st-hint" data-i18n="injectIntro"></p>
+          <section class="st-group">
+            <h3 data-i18n="globalCssH">CSS voor alle diensten</h3>
+            <textarea id="globalCss" class="css-area tall" spellcheck="false" placeholder="/* bijvoorbeeld: ::-webkit-scrollbar { width: 8px; } */"></textarea>
+          </section>
+          <section class="st-group">
+            <h3 data-i18n="globalJsH">JavaScript voor alle diensten</h3>
+            <textarea id="globalJs" class="css-area tall" spellcheck="false" placeholder="// draait na het laden van elke pagina"></textarea>
+            <p class="st-hint" data-i18n="injectJsHint"></p>
+            <div class="st-actions"><button id="injectApply" class="btn-primary" data-i18n="apply">Toepassen</button></div>
+          </section>
+          <div id="presetList"></div>
+          <section class="st-group">
+            <h3 data-i18n="customCssH">Eigen CSS</h3>
+            <p class="st-hint" data-i18n="customCssHint">Voor AIO Dashboard zelf.</p>
+            <textarea id="customCss" class="css-area tall" spellcheck="false" placeholder=":root { --accent: #ff0000; }"></textarea>
+            <div class="st-actions"><button id="cssApply" class="btn-primary" data-i18n="apply">Toepassen</button></div>
+          </section>
+        </div>
+
+        <div class="panel hidden" data-panel="account"><h2 class="st-title" data-i18n="tabAccount">Opslag</h2><div id="acBox" class="ac-box"></div></div>
+
+        <div class="panel hidden" data-panel="file">
+          <h2 class="st-title" data-i18n="tabBackup">Back-up</h2>
+          <section class="st-group">
+            <h3 data-i18n="importExport">Importeren &amp; exporteren</h3>
+            <div class="st-card">
+              <div class="st-row"><span class="st-sub st-wide" data-i18n="importHint">Importeer je Ferdium-export (.ferdium-data) of een AIO-back-up.</span><span class="st-btns"><button id="exportBtn" class="btn-secondary" data-i18n="export">Exporteren&hellip;</button><button id="importBtn" class="btn-primary" data-i18n="import">Importeren&hellip;</button></span></div>
+            </div>
+          </section>
+          <section class="st-group">
+            <h3 data-i18n="updatesH">Updates</h3>
+            <div class="st-card">
+              <div class="st-row"><span class="st-text"><span class="st-label">AIO Dashboard <span id="appVersion"></span></span><span class="st-sub">MIT</span></span><button id="updateBtn" class="btn-secondary" data-i18n="checkUpdates">Controleren op updates</button></div>
+            </div>
+          </section>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="palette" class="palette hidden">
+    <div class="palette-box">
+      <input id="paletteInput" type="text" autocomplete="off" data-i18n-ph="paletteSearch" />
+      <div id="paletteList" class="palette-list"></div>
+      <div class="palette-hint"><span>&uarr;&darr;</span><span>Enter</span><span>Esc</span></div>
+    </div>
+  </div>
+
+  <div id="ctxMenu" class="ctx-menu hidden">
+    <button data-ctx="reload" data-i18n="reload">Herladen</button>
+    <button data-ctx="edit" data-i18n="editEllipsis">Bewerken&hellip;</button>
+    <div class="ctx-theme" id="ctxTheme"><span data-i18n="svcThemeShort">Thema</span>
+      <button data-ctx="theme-auto" title="Automatisch" data-i18n="autoShort">Auto</button><button data-ctx="theme-light" data-i18n="light">Licht</button><button data-ctx="theme-dark" data-i18n="dark">Donker</button></div>
+    <button data-ctx="pin" data-i18n="pinToggle">Los uitlijnen</button>
+    <button data-ctx="toggle" data-i18n="toggleEnabled">In-/uitschakelen</button>
+    <button data-ctx="home" data-i18n="toHome">Naar startpagina</button>
+    <button data-ctx="delete" class="danger" data-i18n="delete">Verwijderen</button>
+  </div>
+  <div id="wsMenu" class="ctx-menu hidden"></div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  <script src="renderer.js"></script>
+  <script src="chrome.js"></script>
+</body>
+</html>

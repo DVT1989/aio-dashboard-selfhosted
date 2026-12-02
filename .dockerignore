@@ -1,0 +1,5 @@
+*
+!server/package.json
+!server/src
+!server/web
+!src/tt

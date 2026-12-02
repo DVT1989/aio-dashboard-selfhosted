@@ -1,0 +1,13 @@
+/* FocusTrack inside the website shell: the site already shows the brand and its own bar, so FocusTrack's bar
+   becomes a plain tab row and the page uses the full frame. */
+html.ingebed .merk { display: none; }
+html.ingebed .app { padding: 0 0 24px; max-width: none; }
+html.ingebed .balk { top: 0; }
+@media (max-width: 800px) {
+  html.ingebed .app { padding: 0 12px 32px; }
+  html.ingebed .balk { position: sticky; top: 0; padding: 6px 8px; gap: 6px 10px; }
+  html.ingebed .tabs { width: 100%; overflow-x: auto; scrollbar-width: none; }
+  html.ingebed .tabs::-webkit-scrollbar { display: none; }
+  html.ingebed .tabs a { flex: 1 0 auto; text-align: center; padding: 7px 10px; }
+  html.ingebed .status { font-size: .82rem; }
+}

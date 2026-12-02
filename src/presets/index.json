@@ -1,0 +1,15 @@
+[
+ {
+  "id": "whatsapp",
+  "name": "WhatsApp Web",
+  "match": [
+   "web.whatsapp.com"
+  ],
+  "darkEngine": "native",
+  "css": "whatsapp.css",
+  "js": "whatsapp.js",
+  "retired": {
+   "darkCss": true
+  }
+ }
+]

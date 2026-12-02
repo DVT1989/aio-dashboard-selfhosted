@@ -1,0 +1,16 @@
+services:
+  aio-cloud:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    image: aio-cloud
+    container_name: aio-cloud
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Amsterdam
+    ports:
+      - "127.0.0.1:15990:8080"
+    volumes:
+      - aio-data:/data
+volumes:
+  aio-data:

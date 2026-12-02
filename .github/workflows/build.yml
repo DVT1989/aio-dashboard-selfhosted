@@ -1,0 +1,60 @@
+name: build
+on:
+  workflow_dispatch: {}
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      ELECTRON_CACHE: ${{ github.workspace }}\.cache\electron
+      ELECTRON_BUILDER_CACHE: ${{ github.workspace }}\.cache\electron-builder
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Cache Electron and electron-builder downloads
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: electron-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: electron-${{ runner.os }}-
+
+      - run: npm ci --no-audit --no-fund
+
+      - name: Tests
+        run: npm test
+
+      - name: Installer (electron-builder, NSIS)
+        run: npx electron-builder --win nsis --publish never
+
+      - name: Intune package
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist -Filter '*Setup*.exe' | Select-Object -First 1
+          if (-not $setup) { throw 'No installer found in dist' }
+          New-Item -ItemType Directory -Force pkg, out | Out-Null
+          Copy-Item $setup.FullName pkg\
+          Invoke-WebRequest https://github.com/microsoft/Microsoft-Win32-Content-Prep-Tool/raw/master/IntuneWinAppUtil.exe -OutFile IntuneWinAppUtil.exe
+          .\IntuneWinAppUtil.exe -c pkg -s $setup.Name -o out -q
+          Get-ChildItem pkg, out | Format-Table Name, Length -AutoSize
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aio-dashboard-windows
+          retention-days: 3
+          if-no-files-found: error
+          path: |
+            pkg/*.exe
+            out/*.intunewin

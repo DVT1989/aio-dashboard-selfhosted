@@ -1,0 +1,44 @@
+# dependencies and build output
+node_modules/
+server/node_modules/
+dist/
+dist-*/
+out/
+pkg/
+*.intunewin
+IntuneWinAppUtil.exe
+server/ft/
+.superpowers/
+.cache/
+coverage/
+
+# data, secrets and backups (never commit)
+server/data/
+data/
+.env
+.env.*
+*.pem
+*.key
+*.private
+*.pfx
+*.p12
+*.crt
+*.cer
+*.token
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sql
+*.dump
+*.bak
+*.bak-*
+*.log
+*.zip
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

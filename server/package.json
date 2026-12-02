@@ -1,0 +1,9 @@
+{
+  "name": "aio-cloud",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AIO Dashboard account server: login, configuration and FocusTrack sync",
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js", "test": "node --test" },
+  "engines": { "node": ">=24" }
+}
