@@ -578,3 +578,26 @@ table.export { width: 100%; border-collapse: collapse; font-size: .9rem; }
 /* panel header icon buttons: merge, delete, back side by side, same size */
 .knop.kop-ik { width: 36px; height: 36px; min-width: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 .knop.kop-ik.gevaar:hover { background: color-mix(in srgb, var(--gevaar) 16%, transparent); }
+
+/* browser extension: link status and install steps */
+.rij-instel.ext { padding-top: 0; border-top: 0 !important; }
+.ext-status { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--gedempt); }
+.ext-status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--gedempt); opacity: .6; transition: background .2s; }
+.ext-status.ok::before { background: var(--ok, #4FBF9F); opacity: 1; }
+.ext-status.fout { color: var(--gevaar); }
+.ext-status.fout::before { background: var(--gevaar); opacity: 1; }
+.ext-status.wacht::before { background: var(--accent); animation: ext-wacht 1.6s ease-in-out infinite alternate; }
+@keyframes ext-wacht { from { opacity: .3; } to { opacity: 1; } }
+a.knop { color: inherit; text-decoration: none; }
+.ext-uitleg { grid-column: 1 / -1; }
+.ext-uitleg[hidden] { display: none; }
+.ext-stappen { margin: 4px 0 10px; padding: 0 0 0 22px; display: flex; flex-direction: column; gap: 8px; }
+.ext-stappen li > span { display: block; }
+@media (prefers-reduced-motion: reduce) { .ext-status.wacht::before { animation: none; } }
+
+/* phone: the menu gets its own full-width row, so nothing runs off the screen */
+@media (max-width: 520px) {
+  .balk .tabs { flex: 1 0 100%; gap: 0; order: 1; }
+  .balk .tabs a { flex: 1 1 auto; min-width: 0; padding: 9px 4px; text-align: center; font-size: .95rem; }
+}
+@media (max-width: 350px) { .balk .tabs a { font-size: .84rem; padding: 9px 2px; } }

@@ -9,7 +9,7 @@ const blocks = require('./blocks');
 const werktijd = require('./werktijd');
 const { Model, suggest, W_CORRECT, W_CONFIRM } = require('./learn');
 
-const state = { model: null, version: 0, capture: null, extensionSetter: null, importer: null, syncer: null, werkplekken: null };
+const state = { model: null, version: 0, capture: null, extensionSetter: null, extensie: null, importer: null, syncer: null, werkplekken: null };
 // the last suggestions per database: on the server one process serves every user, each with their own database
 const suggestPer = new Map();
 
@@ -728,10 +728,13 @@ const calls = {
 
   instellingen() {
     const s = db.getSettings();
-    return { actief: s.actief !== false, afwezigNaMin: s.afwezigNaMin, verberg: s.verberg || [], extensie: !!s.extensie, dataMap: require('path').dirname(db.dbFile()), versie: state.version_label || '',
+    return { actief: s.actief !== false, afwezigNaMin: s.afwezigNaMin, verberg: s.verberg || [], extensie: !!s.extensie, extensieStatus: state.extensie ? state.extensie.status() : null, dataMap: require('path').dirname(db.dbFile()), versie: state.version_label || '',
       werktijden: werktijd.van(s), aanwezigApps: s.aanwezigApps || werktijd.AANWEZIG_STANDAARD,
       vraagAfwezig: s.vraagAfwezig ?? 15, herinnering: s.herinnering !== false, herinnerTijd: s.herinnerTijd || '17:30', weekoverzicht: s.weekoverzicht !== false };
   },
+
+  extensieStatus() { return state.extensie ? state.extensie.status() : null; },
+  extensieMap() { if (!state.extensie) throw new Error('Dit kan alleen in AIO Dashboard op je pc'); return state.extensie.map(); },
 
   instellingWijzig(a) {
     if (a.actief !== undefined) db.setSetting('actief', !!a.actief);

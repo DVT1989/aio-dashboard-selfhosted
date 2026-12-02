@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "FocusTrack voor AIO Dashboard",
+  "version": "1.0.0",
+  "description": "Meldt de site in het actieve tabblad aan AIO Dashboard op deze pc. Er gaat niets naar internet.",
+  "minimum_chrome_version": "116",
+  "permissions": ["tabs", "alarms"],
+  "host_permissions": ["http://127.0.0.1:7601/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "FocusTrack voor AIO Dashboard" },
+  "icons": { "16": "icon16.png", "48": "icon48.png", "128": "icon128.png" }
+}

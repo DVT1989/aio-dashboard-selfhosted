@@ -297,3 +297,13 @@ test('focustrack: a zin rule recognises a device name in a title', () => {
     assert.notEqual(m.classify({ exe: 'chrome.exe', title: 'tab-pos10 iets anders' }).klantId, id, 'whole words only');
   } finally { db.close(); }
 });
+
+test('the browser extension is a valid zip, and needs a login', async () => {
+  const { zip } = require('../src/zip');
+  const { srv, call } = await start();
+  try { assert.equal((await call('GET', '/focustrack/extensie.zip')).status, 302); } finally { srv.close(); }
+  const dir = path.join(require('fs').existsSync(path.join(__dirname, '..', 'ft', 'ui')) ? path.join(__dirname, '..', 'ft', 'ui') : path.join(__dirname, '..', '..', 'src', 'tt', 'ui'), 'extensie');
+  const buf = zip(dir, 'x');
+  assert.equal(buf.readUInt32LE(0), 0x04034b50);
+  assert.equal(buf.readUInt16LE(buf.length - 12), fs.readdirSync(dir).length);
+});

@@ -9,9 +9,10 @@ const UI = path.join(TT, 'ui');
 const ttdb = require(path.join(TT, 'db'));
 const api = require(path.join(TT, 'api'));
 const sync = require(path.join(TT, 'sync'));
+const { zip } = require('./zip');
 
 const WEB = 'web';
-const PC_ONLY = new Set(['instellingWijzig', 'importeerOud', 'wisData', 'pauzeStart', 'pauzeStop', 'grippStatus', 'grippInstellen', 'grippTest']);
+const PC_ONLY = new Set(['instellingWijzig', 'importeerOud', 'wisData', 'pauzeStart', 'pauzeStop', 'grippStatus', 'grippInstellen', 'grippTest', 'extensieStatus', 'extensieMap']);
 const hashOf = (o) => crypto.createHash('sha1').update(JSON.stringify(o)).digest('hex');
 const bad = (status, message) => Object.assign(new Error(message), { status });
 
@@ -69,6 +70,7 @@ function createFocusTrack({ dataDir, db, devicesOf }) {
     };
     api.state.importer = null;
     api.state.extensionSetter = null;
+    api.state.extensie = null;
     api.state.capture = null;
   }
 
@@ -101,6 +103,7 @@ function createFocusTrack({ dataDir, db, devicesOf }) {
 
   function file(rel) {
     if (rel === '' || rel === '/') rel = '/index.html';
+    if (rel === '/extensie.zip') return { body: zip(path.join(UI, 'extensie'), 'focustrack-extensie'), ext: '.zip', name: 'focustrack-extensie.zip' };
     const f = path.normalize(path.join(UI, rel));
     if (!f.startsWith(UI + path.sep) || !fs.existsSync(f) || fs.statSync(f).isDirectory() || /mock\.js$/.test(f)) return null;
     if (path.basename(f) === 'index.html') {

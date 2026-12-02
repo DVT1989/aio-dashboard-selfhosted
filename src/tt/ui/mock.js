@@ -159,6 +159,8 @@ const fnc = {
   suggestieNegeer({ term }) { suggestieLijst = suggestieLijst.filter((s) => s.term !== term); return {}; },
   instellingen() { return { ...inst, verberg: [...inst.verberg] }; },
   instellingWijzig(w) { Object.assign(inst, w); return {}; },
+  extensieStatus() { return { aan: inst.extensie, fout: null, laatst: null, browser: '', versie: '' }; },
+  extensieMap() { return { map: inst.dataMap + '\\extensie' }; },
   importeerOud() { return { ok: true, spans: 1240, klanten: 3 }; },
   syncStatus() { return { aan: true, map: 'C:\Users\jij\OneDrive\AIO Dashboard\focustrack-sync', ditApparaat: 'PC-KANTOOR', last: Date.now() - 120000, devices: [{ name: 'LAPTOP-THUIS', last: new Date().toISOString() }], errors: [] }; },
   syncNu() { return {}; },

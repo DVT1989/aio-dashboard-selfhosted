@@ -30,10 +30,10 @@ export async function render(root) {
           schuif(i.weekoverzicht, async (aan) => { await bewaar({ weekoverzicht: aan }); toast('Opgeslagen'); }))),
       synchronisatie(root, sy),
       wp.aan ? werkplekken(root, wp) : null,
-      i.web ? null : groep('Koppelingen',
-        rij('Browser-extensie', 'Optioneel: herkent klanten sneller aan de website.', schuif(i.extensie, async (aan) => { await bewaar({ extensie: aan }); toast('Opgeslagen'); })),
+      i.web ? groep('Koppelingen', extensieWeb()) : groep('Koppelingen',
+        ...extensie(root, i),
         rij('Oude FocusTrack', 'Neem uren en klanten over uit de vorige versie.', importeer())),
-      i.web ? h('p', { class: 'gedempt klein' }, 'Registratie, browser-extensie en gegevens wissen stel je in AIO Dashboard op je pc in.') : wissen(),
+      i.web ? h('p', { class: 'gedempt klein' }, 'Registratie, de koppeling met de extensie en gegevens wissen stel je in AIO Dashboard op je pc in.') : wissen(),
       h('p', { class: 'gedempt klein voet' }, `Versie ${i.versie} · Gegevens staan in ${i.dataMap}`)));
 }
 
@@ -91,6 +91,46 @@ function werktijden(root, i) {
     rijen.push(vak);
   }
   return groep('Werktijden', ...rijen);
+}
+const STAPPEN = [
+  ['Open de extensiepagina', 'Typ chrome://extensions in de adresbalk (Edge: edge://extensions).'],
+  ['Zet de ontwikkelaarsmodus aan', 'De schakelaar staat in Chrome rechtsboven, in Edge links.'],
+  ['Kies “Uitgepakte extensie laden”', ''],
+];
+const stappen = (laatste, ...vooraf) => h('ol', { class: 'ext-stappen' }, [...vooraf, ...STAPPEN, laatste].map(([t, u]) => h('li', {}, h('span', { class: 'rij-naam' }, t), u ? h('span', { class: 'rij-uitleg' }, u) : null)));
+const BROWSERNAAM = { edge: 'Edge', opera: 'Opera', chromium: 'Chrome' };
+/** What the extension link is doing, in one line. */
+export function extensieTekst(s, nu = Date.now()) {
+  if (!s || !s.aan) return { tekst: 'Uit', toon: '' };
+  if (s.fout) return { tekst: s.fout === 'EADDRINUSE' ? 'Poort 7601 is bezet door een ander programma' : `De koppeling kan niet starten (${s.fout})`, toon: 'fout' };
+  if (!s.laatst) return { tekst: 'Wacht op de extensie', toon: 'wacht' };
+  const min = Math.floor((nu - s.laatst) / 60000);
+  return { tekst: `Gekoppeld met ${BROWSERNAAM[s.browser] || 'browser'} · ${min < 1 ? 'zojuist' : min < 60 ? `${min} min geleden` : `${Math.floor(min / 60)} uur geleden`}`, toon: 'ok' };
+}
+function extensie(root, i) {
+  const regel = h('span', { class: 'ext-status', role: 'status' });
+  const zet = (s) => { const t = extensieTekst(s); regel.className = 'ext-status ' + t.toon; if (regel.textContent !== t.tekst) regel.textContent = t.tekst; };
+  zet(i.extensieStatus);
+  const klok = setInterval(async () => { if (!regel.isConnected) return clearInterval(klok); try { zet(await window.tt.call('extensieStatus', {})); } catch (_) { /* next round */ } }, 3000);
+  const uitleg = h('div', { class: 'ext-uitleg', hidden: true }, stappen(['Kies de map die zojuist is geopend', 'AIO houdt de bestanden daar zelf bij. Na een update van AIO herlaad je de extensie op de extensiepagina.']));
+  const knop = h('button', { class: 'knop', type: 'button' }, 'Extensie installeren');
+  knop.addEventListener('click', guard(async () => {
+    const r = await call('extensieMap', {});
+    if (!i.extensie) { await bewaar({ extensie: true }); i.extensie = true; sch.querySelector('input').checked = true; sch.title = 'Aan'; }
+    uitleg.replaceChildren(uitleg.firstChild, h('code', { class: 'pad' }, r.map));
+    uitleg.hidden = false;
+    zet(await call('extensieStatus', {}));
+  }));
+  const sch = schuif(i.extensie, async (aan) => { await bewaar({ extensie: aan }); i.extensie = aan; zet(await call('extensieStatus', {})); toast('Opgeslagen'); });
+  return [
+    rij('Browser-extensie', 'Herkent klanten aan de website in Chrome en Edge. Alleen het adres van de site (bijv. https://voorbeeld.nl) gaat naar AIO op deze pc.', h('div', { class: 'rij-combi' }, knop, sch)),
+    h('div', { class: 'rij-instel breed ext' }, regel, uitleg)];
+}
+function extensieWeb() {
+  return h('div', { class: 'rij-instel' },
+    h('div', { class: 'rij-tekst' }, h('div', { class: 'rij-naam' }, 'Browser-extensie'), h('div', { class: 'rij-uitleg' }, 'Herkent klanten aan de website in Chrome en Edge. Werkt samen met AIO Dashboard op dezelfde pc; zet daar bij FocusTrack › Instellingen de browser-extensie aan.')),
+    h('div', { class: 'rij-bediening' }, h('a', { class: 'knop', href: '/focustrack/extensie.zip', download: 'focustrack-extensie.zip' }, 'Downloaden')),
+    h('div', { class: 'ext-uitleg' }, stappen(['Kies de uitgepakte map', 'Laat de map daarna staan: de browser laadt de extensie daaruit.'], ['Pak het zip-bestand uit', 'Zet de map op een vaste plek, bijvoorbeeld in Documenten.'])));
 }
 function aanwezig(i) {
   const veld = h('input', { type: 'text', class: 'veld', value: i.aanwezigApps.join(', '), placeholder: 'ms-teams, zoom', 'aria-label': 'Apps die als aanwezig tellen' });

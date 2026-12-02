@@ -23,7 +23,9 @@ blokken     ─ worden berekend uit span + afk + regels + overrides (niet opgesl
 - **FocusTrack-icoon** (indigo ring) rechtsboven in de balk opent de schermen: Vandaag · Week · Klanten · Instellingen.
 - **Dienst bewerken › Klant** maakt een dienst vast van één klant (ook `Intern` of `Privé`).
 - **Instellingen › Gedrag › FocusTrack** zet de registratie aan of uit. De rest staat in het FocusTrack-scherm (Instellingen).
-- Browser-extensie (optioneel, standaard uit): opent `127.0.0.1:7601`, alleen voor de actieve tab, alleen extensie-origins.
+- Browser-extensie (optioneel, standaard uit; bron: `src/tt/ui/extensie`): FocusTrack › Instellingen › *Extensie installeren* zet de map klaar en zet de
+  koppeling aan; op de website is dezelfde extensie als zip te downloaden. Opent `127.0.0.1:7601`, alleen voor de actieve tab, alleen extensie-origins.
+  De extensie stuurt alleen het adres van de site (origin), geen pad en geen titel, en alleen als het browservenster vooraan staat.
 - **Oude FocusTrack importeren**: FocusTrack › Instellingen. Werkt, klanten, trefwoorden en afwezigheid worden overgenomen.
 
 ## Claude Code

@@ -6,7 +6,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { app, dialog, powerMonitor, session } = require('electron');
+const { app, dialog, powerMonitor, session, shell } = require('electron');
 
 const db = require('./db');
 const api = require('./api');
@@ -23,6 +23,9 @@ const { createPresence } = require('./presence');
 
 const PARTITION = 'persist:focustrack';
 const UI_DIR = path.join(__dirname, 'ui');
+const EXT_DIR = path.join(UI_DIR, 'extensie');
+// the name a tab report carries for the program in front; Brave, Arc and Vivaldi present themselves as Chrome
+const browserOf = (exe) => (/edge/i.test(exe) ? 'edge' : /^opera/i.test(exe) ? 'opera' : 'chromium');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.otf': 'font/otf', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json', '.ico': 'image/x-icon' };
 
@@ -39,6 +42,8 @@ class Engine {
     this.syncTimer = null;
     this.syncInfo = { last: null, devices: [], errors: [], published: 0 };
     this.cloud = null;
+    this.tabs = new Map();       // browser -> its last reported tab
+    this.lastTab = null;
     this.syncing = false;
   }
 
@@ -53,6 +58,8 @@ class Engine {
     api.state.version_label = app.getVersion();
     api.state.importer = (a) => this.importOld(a);
     api.state.extensionSetter = (on) => this.setExtension(on);
+    api.state.extensie = { status: () => this.extensionStatus(), map: () => this.extensionFolder() };
+    this.prepareExtension(false);
     try { const { safeStorage } = require('electron'); api.state.gripp = createGripp({ dir: app.getPath('userData'), safe: safeStorage }); } catch (_) { api.state.gripp = null; }
     try { this.claudeWerk = createClaudeWerk({ dir: this.dataDir(), overslaan: [path.join(app.getPath('userData'), 'claude-chat')] }); this.claudeWerk.start(); } catch (_) { this.claudeWerk = null; }
     this.capture = new Capture({
@@ -62,7 +69,7 @@ class Engine {
       aioFeed: () => this.feed,
       onReturn: (r) => { try { if (this.onReturn) this.onReturn(r); } catch (_) {} },
       aanwezig: (apps, idle) => { this.presence = this.presence || createPresence({ activeApp: () => { try { return windowWatcher.getActiveWindow(); } catch (_) { return null; } } }); return this.presence.aanwezig(apps, idle); },
-      tab: () => this.tab,
+      tab: (exe) => this.tabs.get(browserOf(exe)) || null,
       claude: (win) => {
         if (!this.claudeWerk || !isClaudeVenster(win)) return null;
         const h = this.claudeWerk.huidig();
@@ -184,8 +191,34 @@ class Engine {
   }
 
   setExtension(on) {
-    if (on && !this.server) this.server = webhook.start((t) => { this.tab = t; });
-    else if (!on && this.server) { try { this.server.close(); } catch (_) { /* ignore */ } this.server = null; }
+    if (on && !this.server) this.server = webhook.start((t) => { this.tabs.set(t.browser || 'chromium', t); this.lastTab = t; });
+    else if (!on && this.server) { try { this.server.close(); } catch (_) { /* ignore */ } this.server = null; this.tabs.clear(); this.lastTab = null; }
+  }
+
+  extensionStatus() {
+    const s = this.server;
+    return { aan: !!s, fout: (s && s.bindError) || null, laatst: this.lastTab ? this.lastTab.ts : null, browser: this.lastTab ? this.lastTab.browser : '', versie: this.lastTab ? this.lastTab.versie : '' };
+  }
+
+  // Chrome keeps loading an unpacked extension from the folder it was chosen from, so it gets a folder that stays
+  // put when AIO is updated. Refreshed at every start, once it is there.
+  prepareExtension(create) {
+    const dir = path.join(this.dataDir(), 'extensie');
+    try {
+      if (!create && !fs.existsSync(dir)) return null;
+      fs.mkdirSync(dir, { recursive: true });
+      for (const f of fs.readdirSync(EXT_DIR)) {
+        const data = fs.readFileSync(path.join(EXT_DIR, f)); const to = path.join(dir, f);
+        if (!fs.existsSync(to) || !fs.readFileSync(to).equals(data)) fs.writeFileSync(to, data);
+      }
+      return dir;
+    } catch (e) { if (create) throw new Error('De map voor de extensie kon niet worden klaargezet: ' + e.message); return null; }
+  }
+  async extensionFolder() {
+    const dir = this.prepareExtension(true);
+    const err = await shell.openPath(dir);
+    if (err) throw new Error('De map kon niet worden geopend: ' + err);
+    return { map: dir };
   }
 
   // What AIO reports: the service/page/host in front, and the klant fixed on that service (if any).

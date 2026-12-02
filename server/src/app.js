@@ -568,7 +568,7 @@ function createApp({ dataDir, webDir }) {
     return null;
   }
 
-  const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.otf': 'font/otf', '.json': 'application/json', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
+  const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.otf': 'font/otf', '.json': 'application/json', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.zip': 'application/zip' };
   const SECURITY = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'same-origin', 'x-frame-options': 'DENY' };
 
   return async function handler(req, res) {
@@ -611,7 +611,7 @@ function createApp({ dataDir, webDir }) {
         const f = ft.file(decodeSafe(url.pathname.slice('/focustrack'.length)));
         if (!f) return err(res, 404, 'Niet gevonden');
         // FocusTrack is shown inside the website's own shell, so only this site may frame it
-        res.writeHead(200, { 'content-type': MIME[f.ext] || 'application/octet-stream', 'cache-control': 'no-cache', ...SECURITY, 'x-frame-options': 'SAMEORIGIN',
+        res.writeHead(200, { 'content-type': MIME[f.ext] || 'application/octet-stream', 'cache-control': 'no-cache', ...SECURITY, 'x-frame-options': 'SAMEORIGIN', ...(f.name ? { 'content-disposition': `attachment; filename="${f.name}"` } : {}),
           'content-security-policy': "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'" });
         return res.end(f.body);
       }

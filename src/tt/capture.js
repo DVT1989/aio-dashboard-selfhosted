@@ -8,9 +8,9 @@ const werktijd = require('./werktijd');
 const F = require('./features');
 
 const AIO_EXE = /^aio dashboard\.exe$/i;
-const BROWSER = /^(chrome|msedge|firefox|brave|opera|vivaldi|arc)\.exe$/i;
+const BROWSER = /^((chrome|msedge|firefox|brave|opera|vivaldi|arc)\.exe|google chrome|microsoft edge|brave browser|opera|vivaldi|arc)$/i;
 const FEED_FRESH_MS = 15000;     // AIO reports every ~5 s
-const TAB_FRESH_MS = 20000;      // browser extension reports every ~30 s
+const TAB_FRESH_MS = 45000;      // browser extension reports every 30 s while its window is in front
 const SLEEP_GAP_MS = 30000;      // a gap this long between ticks means the PC slept or hung
 
 class Capture {
@@ -50,7 +50,7 @@ class Capture {
       return { source: 'webview', exe: win.app, title: this.mask(feed.title), host: F.cleanHost(feed.host), service: feed.service || '', hint: feed.customer || '' };
     }
     const ctx = { source: 'win', exe: win.app, title: this.mask(own ? 'AIO Dashboard' : win.title), host: '', service: '', hint: '' };
-    const tab = BROWSER.test(win.app || '') && this.src.tab ? this.src.tab() : null;
+    const tab = BROWSER.test(win.app || '') && this.src.tab ? this.src.tab(win.app) : null;
     if (tab && now - tab.ts <= TAB_FRESH_MS) { try { ctx.host = F.cleanHost(new URL(tab.url).hostname); } catch (_) { /* not a url */ } }
     return ctx;
   }

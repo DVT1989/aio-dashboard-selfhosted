@@ -26,7 +26,7 @@ function start(onTab, port = Number(process.env.AIO_FT_EXT_PORT) || PORT) {
     let raw = '';
     req.on('data', (c) => { raw += c; if (raw.length > 20000) req.destroy(); });
     req.on('end', () => {
-      try { const b = JSON.parse(raw || '{}'); onTab({ url: String(b.url || ''), title: String(b.title || ''), ts: Date.now() }); send(200, { ok: true }); } catch (_) { send(400, { detail: 'Ongeldige JSON' }); }
+      try { const b = JSON.parse(raw || '{}'); onTab({ url: String(b.url || ''), browser: String(b.browser || '').slice(0, 20), versie: String(b.versie || '').slice(0, 20), ts: Date.now() }); send(200, { ok: true }); } catch (_) { send(400, { detail: 'Ongeldige JSON' }); }
     });
   });
   server.on('error', (e) => { server.bindError = e.code || 'ERR'; });
