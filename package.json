@@ -1,7 +1,7 @@
 {
   "name": "aio-dashboard",
   "productName": "AIO Dashboard",
-  "version": "4.38.0",
+  "version": "4.38.1",
   "description": "All-in-one messenger & web-service hub met een lokaal configuratiebestand in plaats van een online database.",
   "author": "AIO Dashboard contributors",
   "license": "MIT",
