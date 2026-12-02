@@ -1,5 +1,5 @@
 name: server image
-# Publishes the online version (AIO Cloud) as a container image: ghcr.io/<owner>/aio-cloud
+# Publishes the online version (AIO Cloud) as a container image: ghcr.io/<owner>/<repository>
 on:
   workflow_dispatch: {}
   push:
@@ -20,12 +20,12 @@ jobs:
       - run: node --test server/test/*.test.js
       - name: Build and smoke test
         run: |
-          docker build -f server/Dockerfile -t aio-cloud .
+          docker build -f server/Dockerfile -t aio-cloud --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" .
           docker run -d --name smoke -p 127.0.0.1:15990:8080 aio-cloud
           for i in $(seq 20); do curl -fs http://127.0.0.1:15990/api/health && exit 0; sleep 1; done
           docker logs smoke; exit 1
       - name: Push
         run: |
-          IMG="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/aio-cloud"
+          IMG="ghcr.io/${GITHUB_REPOSITORY,,}"
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           for t in latest "${GITHUB_REF_NAME//\//-}"; do docker tag aio-cloud "$IMG:$t"; docker push "$IMG:$t"; done

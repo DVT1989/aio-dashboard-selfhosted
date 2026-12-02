@@ -52,9 +52,9 @@ Without Docker: `PORT=15990 DATA_DIR=./data node server/src/server.js` (Node 24,
 
 Put installers in `downloads/` inside the data folder to offer them on the site and to the app.
 
-The `server image` workflow builds the image, checks that it starts and publishes it as `ghcr.io/<owner>/aio-cloud`.
+The `server image` workflow builds the image, checks that it starts and publishes it as `ghcr.io/<owner>/<repository>`.
 It only runs by hand or on a `v*` tag. To use that image, replace the `build:` block in `server/docker-compose.yml` with
-`image: ghcr.io/<owner>/aio-cloud:latest`.
+`image: ghcr.io/<owner>/<repository>:latest`.
 
 Connect the app: create an API key on the site (account menu, API keys) and enter your server address and the key in the app.
 
