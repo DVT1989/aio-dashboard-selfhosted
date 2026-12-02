@@ -21,9 +21,9 @@ jobs:
       - name: Build and smoke test
         run: |
           docker build -f server/Dockerfile -t aio-cloud .
-          docker run -d --name t -p 127.0.0.1:15990:8080 aio-cloud
+          docker run -d --name smoke -p 127.0.0.1:15990:8080 aio-cloud
           for i in $(seq 20); do curl -fs http://127.0.0.1:15990/api/health && exit 0; sleep 1; done
-          docker logs t; exit 1
+          docker logs smoke; exit 1
       - name: Push
         run: |
           IMG="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/aio-cloud"
